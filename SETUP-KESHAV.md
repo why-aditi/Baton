@@ -266,7 +266,6 @@ So you know what's coming and what blocks you. Items marked **(affects you)** ch
 - [x] **Removed the dev-only page** (Nov 27): the `/dev` route and `app/ui/src/screens/DevPage.tsx`. Deleting a handover, the one thing still done there, is now a **Delete handover** button on the handover page. (The `devGraphQuery` resolver is gone: `graphQuery` replaced it and only runs Baton's own queries.)
 - [x] **Category: Apps for Software Teams** (decided Nov 22). The spec recommended Business Teams, but the demo story (Northwind Pay engineers, PRs, Jira) is a software team's. Frame the video and Devpost text for dev teams: unreviewed PRs, the knowledge only one engineer has. **(affects you)**
 - [ ] **Marketplace bonus: decide on Dec 7**, once the MVP is demo-able. If there's slack then, submit a paid listing for review (a review ticket is enough for the prize; see section 6).
-- [x] **Checked her employment contract** for side-project clauses (Nov 30): fine.
 
 **Dates:** go/no-go Nov 23. MVP demo-able on her dev site by Dec 7: start a handover, build the inventory, capture answers. Feature freeze Dec 14.
 
