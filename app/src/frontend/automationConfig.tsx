@@ -3,7 +3,7 @@
 // form follows the documented UI Kit pattern: read saved values from the context, view.submit on change.
 import { view } from '@forge/bridge';
 import ForgeReconciler, { Form, Label, Stack, Text, Textfield, useProductContext } from '@forge/react';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { initialValues, toSubmit, type AutomationValues } from '../../ui/src/automationConfig';
 
 const FIELDS: { name: keyof AutomationValues; label: string; help: string }[] = [
@@ -14,12 +14,16 @@ const FIELDS: { name: keyof AutomationValues; label: string; help: string }[] = 
 ];
 
 const ConfigForm = ({ extension }: { extension: unknown }) => {
-  // Saved values: the docs show extension.data.inputs; initialValues also tries config, inputs, actionConfig.
+  // Saved values are in extension.data.inputs (docs; confirmed on the forum). initialValues also tries
+  // config and actionConfig, and falls back to empty for a new step.
   const data = (extension as { data?: unknown } | undefined)?.data;
   // Uncontrolled fields: in UI Kit each keystroke round-trips to this app, so a controlled `value`
   // re-rendered stale text over fast typing (live, Nov 28: "{{issue.duedate}}" ended up as "}").
   const [initial] = useState<AutomationValues>(() => initialValues(data ?? extension));
   const values = useRef(initial);
+  // Automation opens the form with Next disabled until the app submits once (forum, Nov 29), so a
+  // reopened step that nobody edits would be stuck. Submit what's there on open.
+  useEffect(() => void view.submit(toSubmit(values.current)), []);
 
   const change = (name: keyof AutomationValues, value: string) => {
     values.current = { ...values.current, [name]: value } as AutomationValues;
