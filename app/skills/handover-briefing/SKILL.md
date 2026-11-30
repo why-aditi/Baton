@@ -25,7 +25,7 @@ Keep it short and lead with what needs attention.
 2. **The riskiest work.** Take up to 5 entries from `topRisks`, which come highest risk first. For each:
    - its `itemLink` copied exactly (the title as a link), with the `key` if there is one
    - why it's risky, from `reasons`, in plain words (for example "only Meera has worked on it, and it's due right after she leaves")
-   - who takes it: their `newOwnerLink`, or "no owner yet" when it's null
+   - who takes it: their `newOwnerLink`, saying "suggested" when `ownerStatus` is `suggested` (the manager hasn't confirmed it), or "no owner yet" when it's `none`
 3. **What they said.** If `answeredQuestions` isn't empty, pass on the answers that matter for the risky items, briefly and in their words.
 4. **The rest.** If `itemCount` is bigger than the items you showed, say how many more are in Baton, and end with the handover's `link`.
 
