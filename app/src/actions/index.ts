@@ -147,8 +147,8 @@ export class Actions {
       itemCount: h.items.length,
       topRisks: await Promise.all(
         h.items.slice(0, 10).map(async (i) => {
-          const { newOwner, newOwnerLink } = await this.owner(h, i);
-          return { title: i.title, key: i.key, url: mdUrl(i.url), itemLink: itemLink(i), kind: i.kind, risk: i.risk, band: i.band, reasons: i.reasons, newOwner, newOwnerLink };
+          const { newOwner, newOwnerLink, ownerStatus } = await this.owner(h, i);
+          return { title: i.title, key: i.key, url: mdUrl(i.url), itemLink: itemLink(i), kind: i.kind, risk: i.risk, band: i.band, reasons: i.reasons, newOwner, newOwnerLink, ownerStatus };
         }),
       ),
       answeredQuestions: h.questions
@@ -199,7 +199,7 @@ export class Actions {
           h.items
             .filter((i) => i.risk >= minRisk)
             .map(async (i) => {
-              const { newOwner, newOwnerLink } = await this.owner(h, i);
+              const { newOwner, newOwnerLink, ownerStatus } = await this.owner(h, i);
               return {
                 person: h.subjectName,
                 personLink: await this.link(h.subjectName, h.subjectAccountId),
@@ -211,6 +211,7 @@ export class Actions {
                 reasons: i.reasons,
                 newOwner,
                 newOwnerLink,
+                ownerStatus,
               };
             }),
         ),

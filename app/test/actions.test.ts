@@ -120,6 +120,15 @@ describe('people links', () => {
     expect(r.topRisks.find((i: any) => i.key === 'PAY-142').newOwnerLink).toBe('[Arjun Rao](https://site/jira/people/arjun)');
   });
 
+  test('get-handover and list-at-risk-items say whether each owner is confirmed or only suggested', async () => {
+    await svc.setOwner(boss, { id: handoverId, itemAri: 'ari:pay142', accountId: 'arjun' });
+    const r = (await actions.getHandover(boss, { person: 'Meera' })) as any;
+    expect(r.topRisks.find((i: any) => i.key === 'PAY-142').ownerStatus).toBe('accepted');
+    expect(r.topRisks.find((i: any) => i.title === 'Payment retry runbook').ownerStatus).toBe('none');
+    const risky = (await actions.listAtRiskItems(boss, { minRisk: 0 })) as any;
+    expect(risky.items.find((i: any) => i.key === 'PAY-142').ownerStatus).toBe('accepted');
+  });
+
   test('items with no owner get no owner link', async () => {
     const r = (await actions.getHandover(boss, { person: 'Meera' })) as any;
     expect(r.topRisks.find((i: any) => i.title === 'Payment retry runbook').newOwnerLink).toBeNull();
