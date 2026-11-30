@@ -100,7 +100,15 @@ const action =
     console.log(`${name} called`, JSON.stringify({ inputKeys: Object.keys(payload ?? {}) }));
     try {
       const caller = await callerFromAction(payload);
-      if (!caller) return { error: 'Could not tell who is asking. Open Baton in Jira instead.' };
+      // Usually Baton needs the person to allow access again: after a major version with new scopes,
+      // asUser calls fail with "Authentication Required" until they do, and MCP has no consent prompt.
+      if (!caller) {
+        return {
+          error:
+            'Baton could not confirm who you are. Open Baton in Jira once and allow access if it asks, then try again. ' +
+            'If it still fails, reconnect the Baton connector and sign in again.',
+        };
+      }
       const actions = new Actions(service(), { link: handoverLink, findPeople, profile: profileLink });
       return await actions[name](caller, payload ?? {});
     } catch (e) {
