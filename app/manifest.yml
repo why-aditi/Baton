@@ -202,6 +202,9 @@ permissions:
     - read:graph:pull-request:external
     - read:graph:goal:atlassian
     - read:graph:project:atlassian
+    # jiraWorkItemComments (who else commented on an issue). Graph scopes are per object type, and a
+    # missing one drops rows silently. Names are validated by forge lint.
+    - read:graph:issue-comment:jira
     - read:jira-work
     - write:jira-work
     - read:jira-user
