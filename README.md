@@ -8,6 +8,12 @@ Baton does it before their last day. It finds every open item the person owns ac
 
 Built on Atlassian Forge for [Codegeist 2026](https://codegeist2026.devpost.com/): **Apps for Software Teams**, aiming at the **Best Agents**, **Best app with MCP** and **Teamwork Graph** bonus prizes, and built to qualify for **Runs on Atlassian**: no external calls, AI included.
 
+## Watch the demo
+
+[![Baton: 90-second demo. Click to play.](site/public/baton-demo.jpg)](https://why-aditi.github.io/Baton/baton-demo.mp4)
+
+90 seconds on the Codegeist demo site: start a handover, read the risk-ranked inventory, capture what only the leaver knows, publish to Confluence, then ask Rovo. The people are Northwind Pay demo personas, not real users. ([MP4](https://why-aditi.github.io/Baton/baton-demo.mp4))
+
 ## What it does
 
 1. **Start a handover.** Pick the person, the reason (leaving, leave, team change) and their last day.
