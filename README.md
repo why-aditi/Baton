@@ -6,7 +6,7 @@ When someone leaves, goes on leave or changes teams, their context leaves with t
 
 Baton does it before their last day. It finds every open item the person owns across Jira, Bitbucket and Confluence, scores each one for **knowledge risk** ("only this person has touched it"), suggests who should take it over, and asks the person **targeted questions** to capture what's only in their head. Then it publishes the handover to Confluence and reassigns the work.
 
-Built on Atlassian Forge for [Codegeist 2026](https://codegeist2026.devpost.com/): **Apps for Software Teams**, aiming at the **Best Agents**, **Best app with MCP** and **Teamwork Graph** bonus prizes, and built to qualify for **Runs on Atlassian**: no external calls, AI included.
+Built on Atlassian Forge for [Codegeist 2026](https://codegeist2026.devpost.com/): **Apps for Software Teams**, entered for the **Best Agents** bonus prize, and built to qualify for **Runs on Atlassian**: no external calls, AI included. [Devpost submission](https://devpost.com/software/baton-rs4z0d) · [Demo video on YouTube](https://youtu.be/Mz75xo6W-gU).
 
 ## Watch the demo
 
@@ -139,7 +139,7 @@ The full setup (your own Forge environment and demo site, Rovo, MCP, the LLM key
 | The app, production | Forge **production** environment, shared through an installation link ("Sharing with anyone", developer console → Baton → Distribution). Deploy with `cd app/ui && npm run build && cd .. && forge deploy -e production`. Now 5.0.0 (Nov 30; a scope change needs `--approve MAJOR_VERSION_RULE`) |
 | The app, development | Forge **development** environment, installed on the demo site `one-atlas-ubvd.atlassian.net`. Now 7.0.0 (Nov 30) |
 
-## Status (Nov 30, 2026)
+## Status (Dec 9, 2026)
 
 | Area | State |
 | --- | --- |
@@ -154,6 +154,7 @@ The full setup (your own Forge environment and demo site, Rovo, MCP, the LLM key
 | Rovo agent, skills and MCP server | Working end to end, from Rovo chat and Claude Desktop; both skills checked in Rovo |
 | Seed data (Northwind Pay) | Seeded on the demo site: 59 issues, 12 pages, 6 PRs, 2 teams, 2 goals, a project |
 | Distribution | Deployed to production and shared by installation link; marketing page and privacy policy live |
+| Submission | Submitted to Codegeist 2026 on Dec 9 ([Devpost](https://devpost.com/software/baton-rs4z0d)), with a 90-second demo video ([YouTube](https://youtu.be/Mz75xo6W-gU)). Editable until Dec 23 |
 
 **Known limits.** "Stale" can't be faked: seeded issues only turn stale 30 days after seeding. Bitbucket PRs without a Jira key aren't found. Teamwork Graph and Forge's Rovo and MCP features are in Preview.
 
