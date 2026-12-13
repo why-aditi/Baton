@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { MemoryStore } from '../src/handover/memoryStore';
 import { BatonError, HandoverService, type AtlassianPort } from '../src/handover/service';
 import type { Client } from '../src/llm/client';
-import { pageBody, pageTitle } from '../src/publish/page';
+import { isBatonPage, pageBody, pageTitle } from '../src/publish/page';
 import type { Caller, Handover } from '../src/types';
 import { makeHandover, scored } from './helpers';
 
@@ -37,6 +37,8 @@ const ready = (over: Partial<Handover> = {}) =>
 describe('page', () => {
   it('titles the page with the person and last day', () => {
     expect(pageTitle(ready())).toBe('Handover: Meera (last day 2026-11-26)');
+    expect(isBatonPage(pageTitle(ready()))).toBe(true); // keep the pattern in step with the title
+    expect(isBatonPage('Handover: how we do it')).toBe(false);
   });
 
   it('mentions owners, links items, includes answers and escapes text', () => {

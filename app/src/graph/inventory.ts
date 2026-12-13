@@ -3,7 +3,7 @@
 import type { Team } from '../scoring/owners';
 import type { Item } from '../types';
 import { coverageWarnings, mergeItems, type SourceResult, type Warning } from './merge';
-import { goalsAndProjects, issuePullRequests, jiraWorkItems, ownedPages, pullRequests, teams as toTeams, users, type People } from './normalize';
+import { countInboundLinks, goalsAndProjects, issuePullRequests, jiraWorkItems, ownedPages, pullRequests, teams as toTeams, users, type People } from './normalize';
 import { applyPullRequestDetails, inferSubjectId, prDetailsFromGraph } from '../enrich/pullRequests';
 import { Q } from './queries';
 import { runPaged, type GraphRequest, type RunResult } from './runner';
@@ -121,10 +121,7 @@ export const buildInventory = async (opts: {
   pageItems.forEach((p, n) => {
     const run = linkRuns[n];
     if (!run) return;
-    const sources = new Set(
-      (run.nodes as any[]).map((row) => row?.columns?.[0]?.value?.id).filter((id) => typeof id === 'string' && id !== p.ari),
-    );
-    p.inboundLinks = sources.size;
+    p.inboundLinks = countInboundLinks(run.nodes, p.ari);
   });
 
   const teams: Team[] = teamList.map((t, n) => {

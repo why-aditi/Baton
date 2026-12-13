@@ -212,6 +212,24 @@ describe('buildInventory', () => {
     });
   });
 
+  test('leaves out links from handover pages Baton published, and from trashed pages', async () => {
+    const link = (id: string, title: string, status = 'CURRENT') => ({
+      node: { columns: [{ key: 'src', value: { id, data: { __typename: 'ConfluencePage', id, title, status } } }] },
+    });
+    const edges = [
+      link('page/1', 'Payments team home'),
+      link('page/2', 'Handover: Meera Iyer (last day 2026-12-31)'),
+      link('page/3', 'Old runbook', 'TRASHED'),
+      link('page/4', 'Handover: how we do it'), // a person's own page, not Baton's
+      { node: { columns: [{ key: 'src', value: { id: 'page/5', data: null } }] } }, // how the graph returns a trashed page (seen Dec 13)
+    ];
+    const { request } = fakeGraph({
+      baton_pageInboundRefs: () => ({ data: { customQuery: { edges, pageInfo: { hasNextPage: false } } } }),
+    });
+    const inv = await run(request, { pageLinksQueryKey: 'links-key' });
+    expect(inv.items.find((i) => i.ari === PAGE)?.inboundLinks).toBe(2);
+  });
+
   test('without a links query key, pages get no link count', async () => {
     const { request, calls } = fakeGraph();
     const inv = await run(request);

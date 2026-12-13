@@ -58,7 +58,8 @@ export const Q = {
   // Runs the persisted PQ_PAGE_INBOUND_REFS query: pages that link to one page (for "widely referenced").
   pageInboundRefs: `query baton_pageInboundRefs($queryKey: String!, $queryParams: CypherRequestParams, $after: String) {
     customQuery(queryKey: $queryKey, queryParams: $queryParams, first: 25, after: $after) {
-      edges { node { columns { key value { __typename ... on CypherQueryResultNode { id } } } } } ${PAGE_INFO} } }`,
+      edges { node { columns { key value { __typename ... on CypherQueryResultNode { id data { __typename
+        ... on ConfluencePage { id title status } } } } } } } ${PAGE_INFO} } }`,
 
   teamMembers: `query baton_teamMembers($teamAri: ID!, $after: String) {
     atlassianTeamMembers(teamAri: $teamAri, first: 25, after: $after) {
