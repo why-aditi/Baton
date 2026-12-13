@@ -117,7 +117,18 @@ The scripts live in `scripts/`; `scripts/README.md` has the full steps. They ran
 - [x] **Submitted to Codegeist 2026** (Dec 9): https://devpost.com/software/baton-rs4z0d. Team: Aditi and Keshav. Category: Apps for Software Teams. Bonus prize: **Best Agents** (Devpost allows only one). Judges get the production install link, testing steps, the App ID and a product-by-product technology explanation. You can edit it until **Dec 23, 1:30 am IST**.
 - [x] **Tested the production install** (Dec 13) on `one-atlas-ubvd`, because each account gets only one Codegeist site. Installing with the CLI (`forge install -e production`), connecting Confluence in admin.atlassian.com, building a handover, publishing, the issue panel and the Rovo agent all worked; production was then uninstalled. **Not tested:** the final Install click through the link, which refuses a site that already has any environment of Baton. Keshav could do that on his own Codegeist site. The test found three bugs, fixed in dev 7.3.0 and production 5.2.0: suggested (unconfirmed) owners were @mentioned on the published page, a duplicate page title showed "Something went wrong", and the publish tab didn't say to connect Confluence.
 - [x] **Published handovers no longer raise page risk scores** (Dec 13). Pages Baton publishes link to every item, so they counted as references: after a test publish, two Confluence pages went from 40 to 60. `countInboundLinks` now skips pages titled like Baton's handovers and pages the graph returns with `data: null`. The graph keeps links from trashed pages that way, and pages the user can't read look the same, so neither counts.
-- [ ] **Before Jan 5, 2027:** `forge lint` warns that the manifest needs an `app.rovo` field, or later deployments will fail.
+- [ ] **Before Jan 5, 2027: add `app.rovo` to the manifest.** `forge lint` warns that deployments will fail without it, but no Forge CLI accepts it yet. On Dec 13, 14.2.0, 16.1.0 (latest) and the Dec 10 preview schema (`@forge/manifest` 13.11.0-next.4) all reject it: "app should NOT have additional property 'rovo'". So it isn't in the manifest; adding it now would block every deploy. Try again when a CLI newer than 16.1.0 is out. CLI 15 and later need Node 22.23.4 or later and a fresh `forge login`. Add this under `app:` (limits: tag 8 characters, description 100, keywords 50 in total):
+
+    ```yaml
+    rovo:
+      tag: baton
+      description: Finds what a departing teammate leaves unfinished, ranks the risk and suggests who takes it over
+      keywords:
+        - handover
+        - offboarding
+        - ownership
+        - knowledge-transfer
+    ```
 - [ ] Keshav can add a "Describe your contribution" note on the Devpost page.
 - [x] **Update the agent's suggested question** (Nov 23, PR #20) "Who owns PAY-142 now?" in `app/manifest.yml` to the hero issue's real key (`PAY-1` on fresh projects).
 - [x] **Re-recorded the graph fixtures** on the seed (Nov 23), with seeded Meera swapped for the fake ID the tests use. `ownedPages` and `pageInboundRefs` are still from Nov 22: they only run as the app.
