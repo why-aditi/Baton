@@ -46,6 +46,9 @@ const paragraphs = (text: string) =>
 
 export const pageTitle = (h: Handover) => `Handover: ${h.subjectName} (last day ${h.lastDay})`;
 
+/** Recognises pageTitle's output, so pages Baton published don't count as references to what they list. */
+export const isBatonPage = (title: string) => /^Handover: .+ \(last day \d{4}-\d{2}-\d{2}\)$/.test(title);
+
 export const pageBody = (h: Handover): string => {
   const byAri = new Map(h.items.map((x) => [x.ari, x]));
   const confirmed = new Set(h.items.map((x) => x.acceptedOwnerAccountId).filter(Boolean));

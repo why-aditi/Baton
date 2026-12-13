@@ -1,6 +1,7 @@
 // Turns Teamwork Graph nodes into Items. Shapes come from the recorded responses and schema in
 // test/fixtures/. Every function takes the nodes runPaged returns and tolerates nulls and
 // unexpected types by skipping them.
+import { isBatonPage } from '../publish/page';
 import type { Item, SubjectRole } from '../types';
 
 type UserRef = { id?: string | null; name?: string | null } | null | undefined;
@@ -130,6 +131,23 @@ export const issuePullRequests = (nodes: unknown[], subjectName: string): Normal
 };
 
 const LIVE_PAGE = new Set(['CURRENT', 'DRAFT']);
+
+/**
+ * How many distinct other pages link to a page. Trashed pages and handovers Baton published don't
+ * count: a handover links to everything in it. The graph keeps links from trashed pages but returns
+ * them with data: null, the same as pages the user can't read, so neither is counted.
+ */
+export const countInboundLinks = (rows: unknown[], pageAri: string): number => {
+  const sources = new Set<string>();
+  for (const row of rows as any[]) {
+    const { id, data } = row?.columns?.[0]?.value ?? {};
+    if (typeof id !== 'string' || id === pageAri) continue;
+    if (data === null || (data?.status && !LIVE_PAGE.has(data.status))) continue;
+    if (data?.title && isBatonPage(data.title)) continue;
+    sources.add(id);
+  }
+  return sources.size;
+};
 
 /**
  * Rows of the owned-pages persisted query. The query returns a page once per relationship (owns,
