@@ -8,7 +8,9 @@ const errorText = async (res: { status: number; text(): Promise<string> }) => {
   const body = await res.text().catch(() => '');
   try {
     const j = JSON.parse(body);
-    return [...(j.errorMessages ?? []), ...Object.values(j.errors ?? {}), j.message, j.title].filter(Boolean).join('; ') || `HTTP ${res.status}`;
+    // Jira's errors are { field: message }; Confluence v2's are [{ title, detail }].
+    const errors = Object.values(j.errors ?? {}).flatMap((e: any) => (typeof e === 'string' ? e : [e?.title, e?.detail]));
+    return [...(j.errorMessages ?? []), ...errors, j.message, j.title].filter(Boolean).join('; ') || `HTTP ${res.status}`;
   } catch {
     return `HTTP ${res.status}`;
   }
@@ -28,7 +30,7 @@ export const forgeAtlassian: AtlassianPort = {
     });
     if (!res.ok) {
       const msg = await errorText(res);
-      if (res.status === 400 && /title/i.test(msg)) throw new BatonError('conflict', `A page called "${title}" already exists in ${spaceKey}`);
+      if (res.status === 400 && /title/i.test(msg)) throw new BatonError('conflict', `A page called "${title}" already exists in ${spaceKey}. Choose another space, or rename that page first.`);
       if (res.status === 403) throw new BatonError('bad_input', `You can't add pages to ${spaceKey}`);
       throw new Error(`Confluence page create failed: ${msg}`);
     }

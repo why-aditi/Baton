@@ -23,7 +23,7 @@ const readyHandover = (over: Partial<Handover> = {}) => {
   return h;
 };
 
-const setup = (h: Handover, api: Partial<Api> = {}) => {
+const setup = (h: Handover, api: Partial<Api> = {}, over: Partial<Platform> = {}) => {
   const platform: Platform = {
     api: api as Api,
     listSpaces: vi.fn().mockResolvedValue([{ key: 'NWP', name: 'Northwind Pay' }]),
@@ -32,6 +32,7 @@ const setup = (h: Handover, api: Partial<Api> = {}) => {
     navigate: vi.fn(),
     openUrl: vi.fn(),
     now: () => new Date('2026-11-23T00:00:00Z'),
+    ...over,
   };
   const onChange = vi.fn();
   const onShowTab = vi.fn();
@@ -121,6 +122,11 @@ describe('ReviewPublish', () => {
     expect(updateSummary.mock.invocationCallOrder[0]!).toBeLessThan(publishHandover.mock.invocationCallOrder[0]!);
     expect(onChange).toHaveBeenLastCalledWith(published);
     expect(platform.listSpaces).toHaveBeenCalled();
+  });
+
+  test('when spaces can’t load, it says how to connect Confluence', async () => {
+    setup(readyHandover(), {}, { listSpaces: vi.fn().mockRejectedValue(new Error('HTTP 403')) });
+    expect(await screen.findByText(/Connected apps → Baton → Manage connections/)).toBeTruthy();
   });
 
   test('a published handover links to its page', () => {

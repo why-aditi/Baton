@@ -48,6 +48,7 @@ export const pageTitle = (h: Handover) => `Handover: ${h.subjectName} (last day 
 
 export const pageBody = (h: Handover): string => {
   const byAri = new Map(h.items.map((x) => [x.ari, x]));
+  const confirmed = new Set(h.items.map((x) => x.acceptedOwnerAccountId).filter(Boolean));
   const out: string[] = [];
 
   out.push(
@@ -61,7 +62,11 @@ export const pageBody = (h: Handover): string => {
       out.push('<h2>Risks</h2>', `<ul>${h.summary.risks.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`);
     }
     for (const s of h.summary.sections) {
-      out.push(s.ownerAccountId ? `<h2>For ${mention(s.ownerAccountId)}</h2>` : '<h2>Still needs an owner</h2>');
+      // Sections also cover suggested owners. Only a confirmed one is @mentioned, so nobody is notified
+      // about work that hasn't been given to them.
+      if (!s.ownerAccountId) out.push('<h2>Still needs an owner</h2>');
+      else if (confirmed.has(s.ownerAccountId)) out.push(`<h2>For ${mention(s.ownerAccountId)}</h2>`);
+      else out.push(`<h2>For ${esc(h.people[s.ownerAccountId] ?? 'an owner')} (suggested, not confirmed)</h2>`);
       out.push(paragraphs(s.body));
       const items = s.itemAris.map((a) => byAri.get(a)).filter((x): x is ScoredItem => !!x);
       if (items.length) out.push(`<ul>${items.map((x) => `<li>${itemLink(x)}</li>`).join('')}</ul>`);
