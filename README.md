@@ -21,7 +21,7 @@ Built on Atlassian Forge for [Codegeist 2026](https://codegeist2026.devpost.com/
 3. **Score knowledge risk.** Each item gets a 0–100 score with plain-language reasons: *Only Meera has worked on this*, *Work is mid-flight*, *No other reviewer*, *Stale*, *Due soon after they leave*, *Widely referenced page*.
 4. **Suggest owners.** The top three candidates per item, ranked from co-contribution, team membership and workload, each with a reason.
 5. **Capture what's unwritten.** An LLM writes 5–10 concrete questions from the riskiest items; the departing person answers them in Baton.
-6. **Publish and reassign.** Baton writes the handover narrative, publishes it as a Confluence page with @mentions of the new owners, and bulk-reassigns the chosen Jira issues after a confirmation step. Afterwards, **What changed since publishing** reads the person's work again and shows what's new, what's been handed over (and to whom) and what's still with them.
+6. **Publish and reassign.** Baton writes the handover narrative, publishes it as a Confluence page with @mentions of the confirmed owners, and bulk-reassigns the chosen Jira issues after a confirmation step. Afterwards, **What changed since publishing** reads the person's work again and shows what's new, what's been handed over (and to whom) and what's still with them.
 7. **Ask it anywhere.** The **Baton** Rovo agent and the **Baton handovers** MCP server answer questions such as *"Who owns PAY-1 now?"* and can start a handover, from Rovo chat or from an external AI client like Claude Desktop.
 8. **See it on the issue.** The **Baton handover** panel on a Jira issue says whether it's in a handover and, if so, who's leaving, the issue's risk and why, and who takes it over, with a link to the handover.
 9. **Start it automatically.** `start-handover` is also a Jira Automation action, so a rule (say, when an offboarding issue is created) can start the handover and share it with the person's manager. It won't start a second one while one is in progress.
@@ -95,8 +95,8 @@ Baton needs:
 
 Steps:
 
-1. Open the installation link from the Devpost submission and install Baton **in Jira** on your site, granting the requested scopes.
-2. Connect the same installation **to Confluence**: admin.atlassian.com → Apps → Sites → your site → **Connected apps → Baton → Manage connections**. Baton is one installation across both products, and publishing needs Confluence. *(This step is still being verified on a clean site from the installation link.)*
+1. Open the installation link from the Devpost submission and click **Get app**, choose your site, tick **Confluence** as an additional app and install, granting the requested scopes.
+2. Publishing needs Confluence. If you didn't tick it, connect it afterwards: admin.atlassian.com → Apps → Sites → your site → **Connected apps → Baton → Manage connections**. Find Baton by scrolling the list; that page's search can fail. It takes about a minute to connect.
 3. Grant any further scopes it asks for.
 4. Open **Jira → Apps → Baton**.
 5. For the Rovo agent: click **Ask Rovo**, pick **Baton** in the agent list and ask *"What's high-risk in open handovers?"*
@@ -139,7 +139,7 @@ The full setup (your own Forge environment and demo site, Rovo, MCP, the LLM key
 | The app, production | Forge **production** environment, shared through an installation link ("Sharing with anyone", developer console → Baton → Distribution). Deploy with `cd app/ui && npm run build && cd .. && forge deploy -e production`. Now 5.0.0 (Nov 30; a scope change needs `--approve MAJOR_VERSION_RULE`) |
 | The app, development | Forge **development** environment, installed on the demo site `one-atlas-ubvd.atlassian.net`. Now 7.0.0 (Nov 30) |
 
-## Status (Dec 9, 2026)
+## Status (Dec 13, 2026)
 
 | Area | State |
 | --- | --- |

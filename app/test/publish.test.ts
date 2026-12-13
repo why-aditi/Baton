@@ -52,6 +52,15 @@ describe('page', () => {
     expect(body).toContain('<td>Unassigned</td>');
   });
 
+  it('names suggested owners without notifying them until someone confirms', () => {
+    const h = ready({ people: { omar: 'Omar <H>' } });
+    h.summary!.sections.push({ ownerAccountId: 'omar', body: 'PAY-9 could go to Omar.', itemAris: ['a3'] });
+    const body = pageBody(h);
+    expect(body).not.toContain('account-id="omar"');
+    expect(body).toContain('<h2>For Omar &lt;H&gt; (suggested, not confirmed)</h2>');
+    expect(body).toContain('<h2>For <ac:link><ri:user ri:account-id="arjun" /></ac:link></h2>');
+  });
+
   it('never links a non-web URL', () => {
     const body = pageBody(makeHandover({ items: [scored('x', { title: 'Evil', url: 'javascript:alert(1)' })] }));
     expect(body).not.toContain('javascript:');

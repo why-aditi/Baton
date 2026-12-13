@@ -167,14 +167,14 @@ export const ReviewPublish = ({
               ) : (
                 pageTitle(h)
               )}{' '}
-              is live, with every new owner @mentioned.
+              is live. Confirmed owners are @mentioned.
             </p>
           </SectionMessage>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
             <p style={{ margin: 0, color: subtle }}>
-              Creates the page “{pageTitle(h)}” as you, so it follows your Confluence permissions. New owners are @mentioned and get
-              notified.
+              Creates the page “{pageTitle(h)}” as you, so it follows your Confluence permissions. Confirmed owners are @mentioned
+              and get notified.
             </p>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'flex-end' }}>
               <div style={{ flex: '1 1 280px', maxWidth: 360, display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -340,7 +340,7 @@ const Checklist = ({
       </ul>
       {ready.highWithoutOwner.length > 0 && !published && (
         <SectionMessage appearance="warning" title={`${ready.highWithoutOwner.length} high-risk ${ready.highWithoutOwner.length === 1 ? 'item has' : 'items have'} no confirmed owner`}>
-          <p>{ready.highWithoutOwner.map((i) => i.key ?? i.title).join(', ')}. You can still publish; they’ll show as unassigned on the page.</p>
+          <p>{ready.highWithoutOwner.map((i) => i.key ?? i.title).join(', ')}. You can still publish; they’ll show as unassigned on the page, and suggested owners aren’t notified.</p>
         </SectionMessage>
       )}
     </div>
@@ -410,7 +410,12 @@ const SpacePicker = ({ value, onChange }: { value: string | null; onChange: (k: 
     );
   }, [listSpaces]);
   if (failed) {
-    return <span style={{ color: token('color.text.danger', '#AE2E24') }}>Couldn’t load your Confluence spaces. Reload to try again.</span>;
+    return (
+      <span style={{ color: token('color.text.danger', '#AE2E24') }}>
+        Couldn’t load your Confluence spaces. If Baton isn’t connected to Confluence yet, ask a site admin to connect it in
+        admin.atlassian.com: Apps → Sites → your site → Connected apps → Baton → Manage connections. Then reload this page.
+      </span>
+    );
   }
   return (
     <Select
