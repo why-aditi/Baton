@@ -106,7 +106,7 @@ Bitbucket PRs are found through the Jira issues they mention, so they need a Jir
 
 ## Develop
 
-Needs Node.js 22 and the Forge CLI (`npm install -g @forge/cli@14.2.0`).
+Needs Node.js 22.23.4 or later and the Forge CLI (`npm install -g @forge/cli@16.1.0`). On Windows, run `forge` from PowerShell; logging in from Git Bash fails.
 
 ```sh
 cd app
