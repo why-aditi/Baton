@@ -41,12 +41,12 @@ The repo has two apps. `app/` is the real Baton and is what you set up. `spike/`
 
 ## 2. Install, deploy, install on your site
 
-1. Install the Forge CLI, **pinned to 14.2.0**:
+1. Install Node **22.23.4 or later** (22.x), then the Forge CLI, **pinned to 16.1.0**:
     ```
-    npm install -g @forge/cli@14.2.0
+    npm install -g @forge/cli@16.1.0
     ```
-    CLI 15.x needs Node 22.23.4 or later. If your Node is newer you can use 15.x, but 14.2.0 is what the code is tested with.
-2. Log in: `forge login` (your email + API token).
+    Older CLIs won't do: 14.2.0 rejects the manifest's `app.rovo` field.
+2. Log in: `forge login` (your email + API token). **On Windows, run `forge` from PowerShell, not Git Bash.** The CLI calls Windows' `whoami` to protect its credentials file, and Git Bash's own `whoami` breaks that with "couldn't securely store your login credentials".
 3. Get a Codegeist demo site: `forge site provision`. It takes several minutes; rerun the same command to check progress. Your site comes with Jira, Confluence, Rovo, Studio and sample data, and lasts 90 days, so it should still be alive for judging (Jan 5 – Feb 3).
 4. Clone the repo, then:
     ```
@@ -117,18 +117,7 @@ The scripts live in `scripts/`; `scripts/README.md` has the full steps. They ran
 - [x] **Submitted to Codegeist 2026** (Dec 9): https://devpost.com/software/baton-rs4z0d. Team: Aditi and Keshav. Category: Apps for Software Teams. Bonus prize: **Best Agents** (Devpost allows only one). Judges get the production install link, testing steps, the App ID and a product-by-product technology explanation. You can edit it until **Dec 23, 1:30 am IST**.
 - [x] **Tested the production install** (Dec 13) on `one-atlas-ubvd`, because each account gets only one Codegeist site. Installing with the CLI (`forge install -e production`), connecting Confluence in admin.atlassian.com, building a handover, publishing, the issue panel and the Rovo agent all worked; production was then uninstalled. **Not tested:** the final Install click through the link, which refuses a site that already has any environment of Baton. Keshav could do that on his own Codegeist site. The test found three bugs, fixed in dev 7.3.0 and production 5.2.0: suggested (unconfirmed) owners were @mentioned on the published page, a duplicate page title showed "Something went wrong", and the publish tab didn't say to connect Confluence.
 - [x] **Published handovers no longer raise page risk scores** (Dec 13). Pages Baton publishes link to every item, so they counted as references: after a test publish, two Confluence pages went from 40 to 60. `countInboundLinks` now skips pages titled like Baton's handovers and pages the graph returns with `data: null`. The graph keeps links from trashed pages that way, and pages the user can't read look the same, so neither counts.
-- [ ] **Before Jan 5, 2027: add `app.rovo` to the manifest.** `forge lint` warns that deployments will fail without it, but no Forge CLI accepts it yet. On Dec 13, 14.2.0, 16.1.0 (latest) and the Dec 10 preview schema (`@forge/manifest` 13.11.0-next.4) all reject it: "app should NOT have additional property 'rovo'". So it isn't in the manifest; adding it now would block every deploy. Try again when a CLI newer than 16.1.0 is out. CLI 15 and later need Node 22.23.4 or later and a fresh `forge login`. Add this under `app:` (limits: tag 8 characters, description 100, keywords 50 in total):
-
-    ```yaml
-    rovo:
-      tag: baton
-      description: Finds what a departing teammate leaves unfinished, ranks the risk and suggests who takes it over
-      keywords:
-        - handover
-        - offboarding
-        - ownership
-        - knowledge-transfer
-    ```
+- [x] **`app.rovo` in the manifest** (Dec 14): tag `baton`, a description and keywords. Forge requires it with `rovo:skill` and `rovo:mcp` from Jan 5, 2027. `test/skills.test.ts` checks the limits (tag 8 characters, description 100, keywords 50 in total). It needs Forge CLI 16.1.0; 14.2.0 rejects the field. Live on dev 7.9.0 and production 5.4.0; both Rovo skills still answer on dev.
 - [ ] Keshav can add a "Describe your contribution" note on the Devpost page.
 - [x] **Update the agent's suggested question** (Nov 23, PR #20) "Who owns PAY-142 now?" in `app/manifest.yml` to the hero issue's real key (`PAY-1` on fresh projects).
 - [x] **Re-recorded the graph fixtures** on the seed (Nov 23), with seeded Meera swapped for the fake ID the tests use. `ownedPages` and `pageInboundRefs` are still from Nov 22: they only run as the app.

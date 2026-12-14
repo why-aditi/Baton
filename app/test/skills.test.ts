@@ -27,6 +27,14 @@ test('the spec asks for get-handover and find-owner to be wrapped as skills', ()
   expect(wrapped).toContain('find-owner');
 });
 
+test("app.rovo stays within Forge's limits (required from Jan 5, 2027)", () => {
+  const { tag, description, keywords } = manifest.app.rovo;
+  expect(tag.length).toBeLessThanOrEqual(8);
+  expect(description.length).toBeLessThanOrEqual(100);
+  expect(keywords.join('').length).toBeLessThanOrEqual(50);
+  for (const s of skills) expect(basename(s.source.dir).length).toBeLessThanOrEqual(55);
+});
+
 test('the agent can use every skill', () => {
   expect(new Set(agent.skills)).toEqual(new Set(skills.map((s) => s.key)));
 });

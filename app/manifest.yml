@@ -44,6 +44,7 @@ modules:
         When you mention a person, copy their personLink, currentOwnerLink or newOwnerLink field exactly:
         it is a Markdown link with their name as the text. Never show a bare URL for a person, and never
         build a profile link yourself. If a person has no link, write their name without one.
+        You don't know anyone's pronouns: use their name or "they", never "he" or "she".
         Every new owner comes with ownerStatus: say "suggested" for suggested (the manager hasn't
         confirmed it) and "confirmed" for accepted. Never call a suggested owner confirmed.
         If an action says no handover exists for a person, offer to start one with start-handover,
@@ -228,6 +229,15 @@ app:
       required: true
     confluence:
       required: false
+  # Required with rovo:skill and rovo:mcp from Jan 5, 2027. The tag is prefixed to skill names.
+  rovo:
+    tag: baton
+    description: Finds what a departing teammate leaves unfinished, ranks the risk and suggests who takes it over
+    keywords:
+      - handover
+      - offboarding
+      - ownership
+      - knowledge-transfer
   storage:
     entities:
       - name: handover
