@@ -174,7 +174,7 @@ export class Actions {
         const i = h.items.find(test);
         if (i) {
           return {
-            item: { title: i.title, key: i.key, url: mdUrl(i.url), itemLink: itemLink(i) },
+            item: { title: i.title, key: i.key, kind: i.kind, url: mdUrl(i.url), itemLink: itemLink(i) },
             handoverFor: h.subjectName,
             currentOwner: h.subjectName,
             currentOwnerLink: await this.link(h.subjectName, h.subjectAccountId),
@@ -205,6 +205,7 @@ export class Actions {
                 personLink: await this.link(h.subjectName, h.subjectAccountId),
                 title: i.title,
                 key: i.key,
+                kind: i.kind,
                 url: mdUrl(i.url),
                 itemLink: itemLink(i),
                 risk: i.risk,

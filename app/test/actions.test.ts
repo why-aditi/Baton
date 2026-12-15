@@ -169,7 +169,7 @@ describe('find-owner', () => {
   test('reports the accepted owner and their reason', async () => {
     await svc.setOwner(boss, { id: handoverId, itemAri: 'ari:pay142', accountId: 'arjun' });
     expect(await actions.findOwner(boss, { item: 'PAY-142' })).toEqual({
-      item: { title: 'Retry backoff', key: 'PAY-142', url: 'https://site/ari:pay142', itemLink: '[Retry backoff](https://site/ari:pay142)' },
+      item: { title: 'Retry backoff', key: 'PAY-142', kind: 'jira_issue', url: 'https://site/ari:pay142', itemLink: '[Retry backoff](https://site/ari:pay142)' },
       handoverFor: 'Meera Iyer',
       currentOwner: 'Meera Iyer',
       currentOwnerLink: '[Meera Iyer](https://site/jira/people/meera)',
