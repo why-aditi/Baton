@@ -50,5 +50,17 @@ export const summaryDirty = (d: SummaryDraft, saved: HandoverSummary | undefined
   JSON.stringify(fromSummaryDraft(d)) !== JSON.stringify(fromSummaryDraft(toSummaryDraft(saved ?? EMPTY_SUMMARY)));
 
 /** "Meera Iyer → Arjun Rao" when she's the assignee; otherwise only the new owner, since Baton doesn't know who has it now. */
+/**
+ * True when owners were confirmed or removed since Baton generated the summary. Compares against
+ * the owners recorded at generation (the model doesn't always group sections by owner), so a summary
+ * written by hand, or generated before this was recorded, is never flagged.
+ */
+export const ownersChangedSince = (h: Handover): boolean => {
+  const then = h.generatedFrom.summaryOwners;
+  if (!h.summary || !then) return false;
+  const now = h.items.filter((i) => i.acceptedOwnerAccountId);
+  return now.length !== Object.keys(then).length || now.some((i) => then[i.ari] !== i.acceptedOwnerAccountId);
+};
+
 export const changeLabel = (item: ScoredItem, subjectName: string, ownerName: string): string =>
   item.subjectRole === 'assignee' ? `${subjectName} → ${ownerName}` : `New assignee: ${ownerName}`;

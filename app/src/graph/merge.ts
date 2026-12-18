@@ -35,28 +35,19 @@ export type SourceResult = {
   dropped: number;
   errors: string[];
   truncated: boolean;
-  /** The scope that, when missing, makes this source silently empty. */
-  hint?: string;
 };
 
 export type Warning = { source: string; level: 'info' | 'warning' | 'error'; message: string };
 
 /**
- * The startup self-check. A missing scope doesn't raise an error, it just returns nothing, so an
- * empty source is flagged with the scope to check.
+ * The startup self-check. A missing scope doesn't raise an error, it just returns nothing, so
+ * empty sources are named, together in one line. Failures and hidden rows each keep their own.
  */
-export const coverageWarnings = (results: SourceResult[]): Warning[] =>
-  results.flatMap((r): Warning[] => {
+export const coverageWarnings = (results: SourceResult[], subjectName?: string): Warning[] => {
+  const problems = results.flatMap((r): Warning[] => {
     const w: Warning[] = [];
     if (r.errors.length > 0) {
       w.push({ source: r.source, level: 'error', message: `Could not load all ${r.label} (${r.errors.join(', ')}).` });
-    } else if (r.count === 0 && r.dropped === 0) {
-      const scope = r.hint ? `the ${r.hint} scope is` : "Baton's graph scopes are";
-      w.push({
-        source: r.source,
-        level: 'info',
-        message: `No ${r.label} found. If you expected some, check that ${scope} granted.`,
-      });
     }
     if (r.dropped > 0) {
       w.push({
@@ -70,3 +61,18 @@ export const coverageWarnings = (results: SourceResult[]): Warning[] =>
     }
     return w;
   });
+  // "goals or projects" is one source, but reads better as two names in a list.
+  const empty = results
+    .filter((r) => r.count === 0 && r.dropped === 0 && r.errors.length === 0)
+    .flatMap((r) => r.label.split(' or '));
+  if (empty.length === 0) return problems;
+  const names = [empty.slice(0, -1).join(', '), empty.at(-1)].filter(Boolean).join(' or ');
+  return [
+    ...problems,
+    {
+      source: 'empty',
+      level: 'info',
+      message: `No ${names} found${subjectName ? ` for ${subjectName}` : ''}. If you expected some, check that Baton has access.`,
+    },
+  ];
+};

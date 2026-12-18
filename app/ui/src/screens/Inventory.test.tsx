@@ -49,6 +49,14 @@ describe('Inventory', () => {
     expect(screen.getByText('Baton found nobody well placed. Pick someone below.')).toBeTruthy();
   });
 
+  test('the list marks a suggested owner as suggested, and a confirmed one not', () => {
+    const h = handover();
+    h.items[1]!.acceptedOwnerAccountId = 'dana';
+    setup({}, h);
+    expect(screen.getByText('Jira · PAY-1 · Arjun Rao (suggested)')).toBeTruthy();
+    expect(screen.getByText('Confluence · Dana Weiss')).toBeTruthy();
+  });
+
   test('arrow keys move the selection', () => {
     setup();
     fireEvent.keyDown(screen.getByRole('navigation', { name: 'Items' }), { key: 'ArrowDown' });

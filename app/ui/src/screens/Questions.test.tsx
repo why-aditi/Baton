@@ -53,7 +53,9 @@ describe('question drafts', () => {
 describe('EditorHandover', () => {
   test('shows the stat line and switches tabs', () => {
     renderEditor(handover(), {}, 'inventory');
-    expect(screen.getByText('2 items · 1 high · 1 without an owner · 27 days left')).toBeTruthy();
+    expect(screen.getByText('2 items · 1 high · 0 of 2 owners confirmed · 27 days left')).toBeTruthy();
+    // Review and publish counts the same thing.
+    expect(screen.getByText('0 of 2 items have a confirmed owner')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'See Meera’s answers' }));
     expect(screen.getByRole('tab', { name: /Questions \(0 of 1 answered\)/ }).getAttribute('aria-selected')).toBe('true');
   });

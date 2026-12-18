@@ -129,8 +129,9 @@ export const generateSummary = async (llm: Client, h: Handover): Promise<Handove
   const p = pseudonymizerFor(h);
   const { payload, refToAri, labels } = refItems(items, p, h.subjectAri);
   const withOwners = payload.map((pl, n) => {
-    const owner = items[n]!.acceptedOwnerAccountId ?? items[n]!.suggestions[0]?.accountId;
-    return { ...pl, owner: owner ? p.alias(owner) : null };
+    const accepted = items[n]!.acceptedOwnerAccountId;
+    const owner = accepted ?? items[n]!.suggestions[0]?.accountId;
+    return { ...pl, owner: owner ? p.alias(owner) : null, ownerStatus: accepted ? 'confirmed' : owner ? 'suggested' : 'none' };
   });
   const refByAri = new Map([...refToAri].map(([ref, ari]) => [ari, ref]));
   const answers = h.questions
@@ -149,8 +150,12 @@ export const generateSummary = async (llm: Client, h: Handover): Promise<Handove
     messages: messages(
       `Write the handover document for ${subject}'s work. overview: 2 to 4 sentences. risks: the most important ` +
         `risks, one sentence each, naming the item by key or title and saying what could go wrong. sections: one ` +
-        `per new owner (ownerAri is that owner's placeholder), saying in prose what they take over, naming items ` +
-        `by key or title, and folding in ${subject}'s answers where relevant. ` +
+        `per confirmed owner (ownerAri is that owner's placeholder), saying in prose what they take over, naming items ` +
+        `by key or title, and folding in ${subject}'s answers where relevant; then, if any items have no confirmed ` +
+        `owner, one last section for those with ownerAri "none". ` +
+        `Everywhere, say someone takes over or owns an item only if ownerStatus is "confirmed". If it is "suggested", ` +
+        `nobody has agreed yet: call that person a suggestion. If any items are "suggested" or "none", the overview ` +
+        `must say plainly that they have no confirmed owner yet. ` +
         `Schema: {"overview":string,"risks":[string],"sections":[{"ownerAri":placeholder,"body":string,"itemAris":[ref]}]}.`,
       { person: subject, reason: h.reason, lastDay: h.lastDay, items: withOwners, answers },
     ),

@@ -4,7 +4,7 @@ import type { Handover, HandoverSummary } from '../../../src/types';
 import { ApiError, type Api } from '../api';
 import { handover } from '../fixtures';
 import { PlatformProvider, type Platform } from '../platform';
-import { changeLabel, fromSummaryDraft, readiness, reassignable, summaryDirty, toSummaryDraft } from '../review';
+import { changeLabel, fromSummaryDraft, ownersChangedSince, readiness, reassignable, summaryDirty, toSummaryDraft } from '../review';
 import { ReviewPublish } from './ReviewPublish';
 
 afterEach(cleanup);
@@ -67,6 +67,14 @@ describe('review helpers', () => {
     expect(changeLabel({ ...pay1!, subjectRole: 'reporter' }, 'Meera Iyer', 'Arjun Rao')).toBe('New assignee: Arjun Rao');
   });
 
+  test('a summary is out of date when owners were confirmed or removed since it was generated', () => {
+    const asWritten = { summaryOwners: { 'ari:cloud:jira:site:issue/1': 'arjun' } };
+    expect(ownersChangedSince(readyHandover({ generatedFrom: asWritten }))).toBe(false);
+    expect(ownersChangedSince(handover({ status: 'ready', summary, generatedFrom: asWritten }))).toBe(true); // Arjun removed
+    expect(ownersChangedSince(readyHandover({ generatedFrom: { summaryOwners: {} } }))).toBe(true); // confirmed since
+    expect(ownersChangedSince(readyHandover())).toBe(false); // written by hand: nothing recorded
+  });
+
   test('risks edit as lines, and bullets typed by hand are stripped', () => {
     const d = toSummaryDraft(summary);
     expect(d.risks).toBe('The backoff skips hard declines on purpose');
@@ -93,6 +101,11 @@ describe('ReviewPublish', () => {
     expect(await screen.findByText('Baton couldn’t write the summary right now')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Write it myself' }));
     expect(screen.getByLabelText('Overview')).toBeTruthy();
+  });
+
+  test('says when owners changed since the summary was written', () => {
+    setup(handover({ status: 'ready', summary, generatedFrom: { summaryOwners: { 'ari:cloud:jira:site:issue/1': 'arjun' } } }));
+    expect(screen.getByText(/Owners changed since this summary was written/)).toBeTruthy();
   });
 
   test('the checklist warns about high-risk items with no confirmed owner', () => {
@@ -122,6 +135,21 @@ describe('ReviewPublish', () => {
     expect(updateSummary.mock.invocationCallOrder[0]!).toBeLessThan(publishHandover.mock.invocationCallOrder[0]!);
     expect(onChange).toHaveBeenLastCalledWith(published);
     expect(platform.listSpaces).toHaveBeenCalled();
+  });
+
+  test('a personal space shows its name, not its key, and still publishes to the key', async () => {
+    const publishHandover = vi.fn().mockResolvedValue(readyHandover({ status: 'published' }));
+    const listSpaces = vi.fn().mockResolvedValue([{ key: 'NWP', name: 'Northwind Pay' }, { key: '~712020abc', name: 'Priya Nair', personal: true }]);
+    setup(readyHandover(), { publishHandover }, { listSpaces });
+    fireEvent.keyDown(screen.getByLabelText('Space'), { key: 'ArrowDown' });
+    expect(await screen.findByText('Northwind Pay (NWP)')).toBeTruthy();
+    fireEvent.click(screen.getByText('Priya Nair'));
+    fireEvent.click(screen.getByRole('button', { name: 'Publish to Confluence' }));
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getByText(/in Priya Nair\. After that/)).toBeTruthy();
+    expect(document.body.textContent).not.toContain('~712020abc');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Publish to Confluence' }));
+    await waitFor(() => expect(publishHandover).toHaveBeenCalledWith('h1', '~712020abc'));
   });
 
   test('when spaces can’t load, it says how to connect Confluence', async () => {

@@ -14,8 +14,11 @@ describe('view helpers', () => {
     expect(shortDate('2026-12-20T23:00:00Z')).toBe('Dec 20');
   });
 
-  test('stats count high items and items with neither a confirmed nor a suggested owner', () => {
-    expect(statsFor(handover(), new Date('2026-11-23T00:00:00Z'))).toEqual({ items: 2, high: 1, withoutOwner: 1, daysLeft: 27 });
+  test('stats count high items and confirmed owners; a suggested owner isn’t counted', () => {
+    const h = handover();
+    expect(statsFor(h, new Date('2026-11-23T00:00:00Z'))).toEqual({ items: 2, high: 1, confirmedOwners: 0, daysLeft: 27 });
+    h.items[1]!.acceptedOwnerAccountId = 'dana';
+    expect(statsFor(h, new Date('2026-11-23T00:00:00Z')).confirmedOwners).toBe(1);
   });
 
   test('the confirmed owner wins over the top suggestion', () => {

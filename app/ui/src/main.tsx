@@ -45,7 +45,7 @@ const start = async () => {
       // Team spaces first; personal spaces are rarely where a handover belongs.
       return body.results
         .sort((a, b) => Number(a.type === 'personal') - Number(b.type === 'personal'))
-        .map((s) => ({ key: s.key, name: s.name }));
+        .map((s) => ({ key: s.key, name: s.name, personal: s.type === 'personal' }));
     },
     navigate: (route) => history?.push(pathFor(route)),
     openUrl: (url) => void router.open(url),

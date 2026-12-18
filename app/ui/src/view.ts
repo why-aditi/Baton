@@ -29,6 +29,7 @@ export const shortDate = (iso: string): string =>
     timeZone: 'UTC',
   });
 
+/** The confirmed owner, else the top suggestion. Say which when showing it: a suggestion isn't an owner yet. */
 export const ownerOf = (item: ScoredItem): string | undefined => item.acceptedOwnerAccountId ?? item.suggestions[0]?.accountId;
 
 export const personName = (h: Handover, accountId: string | null | undefined): string =>
@@ -36,12 +37,12 @@ export const personName = (h: Handover, accountId: string | null | undefined): s
 
 export const firstName = (name: string): string => name.split(/\s+/)[0] || name;
 
-export type Stats = { items: number; high: number; withoutOwner: number; daysLeft: number };
+export type Stats = { items: number; high: number; confirmedOwners: number; daysLeft: number };
 
 export const statsFor = (h: Handover, now: Date): Stats => ({
   items: h.items.length,
   high: h.items.filter((i) => i.band === 'high').length,
-  withoutOwner: h.items.filter((i) => !ownerOf(i)).length,
+  confirmedOwners: h.items.filter((i) => i.acceptedOwnerAccountId).length,
   daysLeft: daysUntil(h.lastDay, now),
 });
 

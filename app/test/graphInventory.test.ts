@@ -146,14 +146,13 @@ describe('buildInventory', () => {
     expect(calls.filter((c) => c.op === 'baton_openAssigned')).toHaveLength(25);
   });
 
-  test('flags empty sources with the scope to check', async () => {
+  test('says which sources were empty, and for whom', async () => {
     const { request } = fakeGraph();
-    const inv = await run(request);
+    const inv = await run(request, { subjectName: 'Meera Iyer' });
     expect(inv.warnings).toContainEqual({
-      source: 'pullRequests',
+      source: 'empty',
       level: 'info',
-      message:
-        'No pull requests found. If you expected some, check that the read:graph:pull-request:external scope is granted.',
+      message: 'No pull requests found for Meera Iyer. If you expected some, check that Baton has access.',
     });
   });
 
@@ -256,7 +255,7 @@ describe('buildInventory', () => {
     ]);
     expect(inv.items.find((i) => i.title.startsWith('PAY-7'))?.unnamedOthers).toBe(1);
     // The person-level PR query found nothing, but this route did: no "no pull requests" warning.
-    expect(inv.warnings.some((w) => w.source === 'pullRequests')).toBe(false);
+    expect(inv.warnings.some((w) => /pull requests/.test(w.message))).toBe(false);
   });
 
   test('the progress panel gets the pull request count found through issues', async () => {

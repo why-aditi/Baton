@@ -43,6 +43,15 @@ describe('scoreRisk', () => {
     expect(r.reasons).toEqual(['Only one other person has context']);
   });
 
+  test("someone who only created the issue doesn't count as having context", () => {
+    const r = scoreRisk(item({ collaborators: [MEERA, ARJUN], reporterOnly: ARJUN }), ctx);
+    expect(r.risk).toBe(40);
+    expect(r.reasons).toEqual(['Only Meera has worked on this']);
+    expect(scoreRisk(item({ collaborators: [MEERA, ARJUN, LIN], reporterOnly: ARJUN }), ctx).reasons).toEqual([
+      'Only one other person has context',
+    ]);
+  });
+
   test('duplicate collaborator ARIs count once', () => {
     expect(scoreRisk(item({ collaborators: [ARJUN, ARJUN] }), ctx).risk).toBe(20);
   });

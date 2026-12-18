@@ -58,6 +58,8 @@ export const jiraWorkItems = (nodes: unknown[], subjectAri: string, role: Subjec
         statusCategory,
         dueDate: dateOnly(n.dueAt),
         collaborators: collect(people, n.assignee, n.reporter),
+        reporterOnly:
+          n.reporter?.id && n.reporter.id !== subjectAri && n.reporter.id !== n.assignee?.id ? n.reporter.id : undefined,
         subjectRole: role,
         container: typeof n.key === 'string' ? n.key.split('-')[0] : undefined,
       }),
