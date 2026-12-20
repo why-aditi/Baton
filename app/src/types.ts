@@ -33,6 +33,11 @@ export type Item = {
    * count as "someone else has context" when scoring, but are never suggested as owners.
    */
   unnamedOthers?: number;
+  /**
+   * Jira only: the reporter, when they are neither the subject nor the assignee and haven't commented.
+   * Creating an issue isn't knowing the work, so scoring doesn't count them (tester feedback, Dec 16).
+   */
+  reporterOnly?: string;
 };
 
 export type Band = 'high' | 'medium' | 'low';
@@ -75,7 +80,13 @@ export type Handover = {
   /** Hash of the scored inventory; the LLM cache key. */
   inputHash: string;
   /** inputHash each LLM output was generated from. Regenerated only when it differs. */
-  generatedFrom: { questions?: string; oneLines?: string; summary?: string };
+  generatedFrom: {
+    questions?: string;
+    oneLines?: string;
+    summary?: string;
+    /** Confirmed owner per item ARI when the summary was generated, so the UI can say it's out of date. */
+    summaryOwners?: Record<string, string>;
+  };
   confluencePageId?: string;
   confluencePageUrl?: string;
   createdAt: string;

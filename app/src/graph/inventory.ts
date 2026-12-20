@@ -42,12 +42,12 @@ const mapLimit = async <T, R>(items: T[], limit: number, fn: (t: T) => Promise<R
 };
 
 const SOURCES = {
-  assignedJira: { label: 'assigned Jira work items', hint: 'read:graph:issue:jira' },
-  reportedJira: { label: 'reported Jira work items', hint: 'read:graph:issue:jira' },
-  pullRequests: { label: 'pull requests', hint: 'read:graph:pull-request:external' },
-  pages: { label: 'Confluence pages', hint: 'read:graph:page:confluence' },
-  goalsAndProjects: { label: 'goals or projects', hint: undefined },
-  teams: { label: 'teams', hint: 'read:graph:team:atlassian' },
+  assignedJira: { label: 'assigned Jira work items' },
+  reportedJira: { label: 'reported Jira work items' },
+  pullRequests: { label: 'pull requests' },
+  pages: { label: 'Confluence pages' },
+  goalsAndProjects: { label: 'goals or projects' },
+  teams: { label: 'teams' },
 } as const;
 type Source = keyof typeof SOURCES;
 
@@ -70,10 +70,10 @@ export const buildInventory = async (opts: {
     opts.onProgress?.({ source, label, count, done });
 
   const run = async (source: Source, query: string, variables: Record<string, unknown>): Promise<RunResult> => {
-    const { label, hint } = SOURCES[source];
+    const { label } = SOURCES[source];
     report(source, label, 0, false);
     const r = await runPaged({ request, query, variables, sleep, onPage: (n) => report(source, label, n, false) });
-    results.push({ source, label, hint, count: r.nodes.length, dropped: r.dropped, errors: r.errors, truncated: r.truncated });
+    results.push({ source, label, count: r.nodes.length, dropped: r.dropped, errors: r.errors, truncated: r.truncated });
     report(source, label, r.nodes.length, true);
     return r;
   };
@@ -146,6 +146,8 @@ export const buildInventory = async (opts: {
         return c.author.id as string;
       });
     addCollaborators(issue, authors);
+    // A reporter who comments on the issue has context after all.
+    if (issue.reporterOnly && authors.includes(issue.reporterOnly)) delete issue.reporterOnly;
   });
 
   // 2b. Bitbucket PRs, through the subject's Jira issues: the graph files Bitbucket authors under a
@@ -196,7 +198,7 @@ export const buildInventory = async (opts: {
 
   const order = Object.keys(SOURCES);
   results.sort((a, b) => order.indexOf(a.source) - order.indexOf(b.source));
-  return { items, teams, openAssigned, people, warnings: withKnownTeamsIssue(coverageWarnings(results), teamRun) };
+  return { items, teams, openAssigned, people, warnings: withKnownTeamsIssue(coverageWarnings(results, opts.subjectName), teamRun) };
 };
 
 /**

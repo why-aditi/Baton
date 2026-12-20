@@ -18,6 +18,7 @@ import {
   fromSummaryDraft,
   readiness,
   reassignable,
+  ownersChangedSince,
   summaryDirty,
   toSummaryDraft,
   changeLabel,
@@ -28,6 +29,9 @@ import { firstName, personName } from '../view';
 const subtle = token('color.text.subtle', '#44546F');
 const small = token('font.body.small', '400 12px/16px sans-serif');
 const border = `1px solid ${token('color.border', '#091E4224')}`;
+
+/** A Confluence space as the picker and the publish dialog show it; value is its key. */
+type SpaceOption = { label: string; value: string };
 
 type Pending = 'generate' | 'save' | 'publish' | 'reassign' | null;
 
@@ -45,7 +49,7 @@ export const ReviewPublish = ({
   const [pending, setPending] = useState<Pending>(null);
   const [error, setError] = useState<{ where: 'summary' | 'publish' | 'reassign'; error: unknown } | null>(null);
   const [confirm, setConfirm] = useState<'regenerate' | 'publish' | 'reassign' | null>(null);
-  const [spaceKey, setSpaceKey] = useState<string | null>(null);
+  const [space, setSpace] = useState<SpaceOption | null>(null);
   const [selected, setSelected] = useState<Set<string>>(() => new Set(reassignable(h).map((i) => i.ari)));
   const [results, setResults] = useState<ReassignResult[] | null>(null);
 
@@ -103,7 +107,7 @@ export const ReviewPublish = ({
   const publish = () =>
     run('publish', 'publish', async () => {
       if (dirty) await saveSummary();
-      onChange(await api.publishHandover(h.id, spaceKey!));
+      onChange(await api.publishHandover(h.id, space!.value));
     });
 
   const reassign = () =>
@@ -112,7 +116,7 @@ export const ReviewPublish = ({
       setResults(r.results);
     });
 
-  const canPublish = !published && !!draft && fromSummaryDraft(draft).overview.length > 0 && !!spaceKey && !busy;
+  const canPublish = !published && !!draft && fromSummaryDraft(draft).overview.length > 0 && !!space && !busy;
 
   return (
     <div style={{ maxWidth: 880, margin: '0 auto', padding: '24px 24px 64px', display: 'flex', flexDirection: 'column', gap: 28 }}>
@@ -136,7 +140,14 @@ export const ReviewPublish = ({
             </div>
           </div>
         ) : (
-          <SummaryEditor draft={draft} onChange={setDraft} handover={h} readOnly={published} />
+          <>
+            {!published && ownersChangedSince(h) ? (
+              <SectionMessage appearance="information" title="Owners changed since this summary was written">
+                <p>Regenerate it to match the owners you’ve confirmed, or edit it yourself.</p>
+              </SectionMessage>
+            ) : null}
+            <SummaryEditor draft={draft} onChange={setDraft} handover={h} readOnly={published} />
+          </>
         )}
         {draft && !published && (
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, justifyContent: 'space-between', alignItems: 'center' }}>
@@ -181,7 +192,7 @@ export const ReviewPublish = ({
                 <label htmlFor="space" style={{ fontWeight: 600 }}>
                   Space
                 </label>
-                <SpacePicker value={spaceKey} onChange={setSpaceKey} />
+                <SpacePicker value={space} onChange={setSpace} />
               </div>
               <Button appearance="primary" isDisabled={!canPublish} onClick={() => setConfirm('publish')}>
                 {pending === 'publish' ? 'Publishing…' : 'Publish to Confluence'}
@@ -262,7 +273,7 @@ export const ReviewPublish = ({
         }}
       >
         <p>
-          Baton creates “{pageTitle(h)}” in {spaceKey}
+          Baton creates “{pageTitle(h)}” in {space?.label}
           {dirty ? ' with your unsaved edits' : ''}. After that, owners and questions can’t change here.
         </p>
       </ConfirmDialog>
@@ -399,13 +410,13 @@ const Labeled = ({ id, label, help, children }: { id: string; label: string; hel
   </div>
 );
 
-const SpacePicker = ({ value, onChange }: { value: string | null; onChange: (k: string | null) => void }) => {
+const SpacePicker = ({ value, onChange }: { value: SpaceOption | null; onChange: (s: SpaceOption | null) => void }) => {
   const { listSpaces } = usePlatform();
-  const [spaces, setSpaces] = useState<{ label: string; value: string }[] | null>(null);
+  const [spaces, setSpaces] = useState<SpaceOption[] | null>(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     listSpaces().then(
-      (s) => setSpaces(s.map((x) => ({ label: `${x.name} (${x.key})`, value: x.key }))),
+      (s) => setSpaces(s.map((x) => ({ label: x.personal ? x.name : `${x.name} (${x.key})`, value: x.key }))),
       () => setFailed(true),
     );
   }, [listSpaces]);
@@ -423,8 +434,8 @@ const SpacePicker = ({ value, onChange }: { value: string | null; onChange: (k: 
       isLoading={!spaces}
       placeholder="Choose a space"
       options={spaces ?? []}
-      value={spaces?.find((s) => s.value === value) ?? null}
-      onChange={(o) => onChange(o?.value ?? null)}
+      value={value}
+      onChange={(o) => onChange(o)}
     />
   );
 };

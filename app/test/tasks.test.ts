@@ -159,6 +159,27 @@ describe('generateSummary', () => {
     });
   });
 
+  test('tells the model which owners are confirmed and which are only suggested', async () => {
+    const mixed = makeHandover({
+      ...handover,
+      items: [
+        handover.items[0]!,
+        scored('ari:i2', { title: 'Retry PR', risk: 40, suggestions: [{ accountId: 'arjun', score: 3, reason: 'Worked on this item' }] }),
+        scored('ari:i3', { title: 'Old page', risk: 10 }),
+      ],
+    });
+    const llm = fakeLlm(JSON.stringify({ overview: 'o', risks: [], sections: [{ ownerAri: 'none', body: 'b', itemAris: ['I2', 'I3'] }] }));
+    const summary = await generateSummary(llm.client, mixed);
+    const [system, user] = llm.prompts[0]!;
+    const items = JSON.parse(user!.content).items as { owner: string | null; ownerStatus: string }[];
+    expect(items.map((i) => i.ownerStatus)).toEqual(['confirmed', 'suggested', 'none']);
+    expect(items[1]!.owner).toBe(items[0]!.owner);
+    expect(items[2]!.owner).toBeNull();
+    expect(system!.content).toContain('only if ownerStatus is "confirmed"');
+    expect(llm.sent()).not.toMatch(/Meera|Arjun|arjun/);
+    expect(summary?.sections[0]).toEqual({ ownerAccountId: null, body: 'b', itemAris: ['ari:i2', 'ari:i3'] });
+  });
+
   test('a section with an unknown owner placeholder keeps its body but has no owner', async () => {
     const llm = fakeLlm(
       JSON.stringify({ overview: 'o', risks: [], sections: [{ ownerAri: 'P99', body: 'b', itemAris: ['I1'] }] }),

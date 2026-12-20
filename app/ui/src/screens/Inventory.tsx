@@ -133,7 +133,7 @@ const ItemList = ({
             <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
               <span style={{ fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{it.title}</span>
               <span style={{ color: subtle, font: token('font.body.small', '400 12px/16px sans-serif') }}>
-                {sourceLine(it)} · {owner ? personName(handover, owner) : 'no owner yet'}
+                {sourceLine(it)} · {owner ? personName(handover, owner) + (it.acceptedOwnerAccountId ? '' : ' (suggested)') : 'no owner yet'}
               </span>
             </span>
           </button>

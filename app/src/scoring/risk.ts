@@ -56,7 +56,9 @@ export const scoreRisk = (item: Item, ctx: RiskContext): RiskResult => {
 
   const open = item.statusCategory !== 'done';
   // People Baton can't name (Bitbucket PR authors) still have context.
-  const others = new Set(item.collaborators.filter((c) => c !== ctx.subjectAri)).size + (item.unnamedOthers ?? 0);
+  // Someone who only created a Jira issue doesn't know the work (see Item.reporterOnly).
+  const others =
+    new Set(item.collaborators.filter((c) => c !== ctx.subjectAri && c !== item.reporterOnly)).size + (item.unnamedOthers ?? 0);
 
   if (others === 0) add(POINTS.onlySubject, `Only ${ctx.subjectName} has worked on this`);
   else if (others === 1) add(POINTS.oneOther, 'Only one other person has context');

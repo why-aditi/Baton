@@ -49,14 +49,33 @@ describe('coverageWarnings', () => {
     expect(coverageWarnings([ok])).toEqual([]);
   });
 
-  test('an empty source with no errors points at scopes', () => {
-    expect(coverageWarnings([{ ...ok, count: 0, hint: 'read:graph:issue:jira' }])).toEqual([
+  const none = (source: string, label: string) => ({ ...ok, source, label, count: 0 });
+
+  test('empty sources share one calm line', () => {
+    const results = [ok, none('pullRequests', 'pull requests'), none('pages', 'Confluence pages'), none('goalsAndProjects', 'goals or projects'), none('teams', 'teams')];
+    expect(coverageWarnings(results, 'Sam Okafor')).toEqual([
       {
-        source: 'assignedJira',
+        source: 'empty',
         level: 'info',
-        message: 'No Jira work items found. If you expected some, check that the read:graph:issue:jira scope is granted.',
+        message: 'No pull requests, Confluence pages, goals, projects or teams found for Sam Okafor. If you expected some, check that Baton has access.',
       },
     ]);
+  });
+
+  test('one empty source, without a name', () => {
+    expect(coverageWarnings([none('teams', 'teams')])[0]?.message).toBe(
+      'No teams found. If you expected some, check that Baton has access.',
+    );
+  });
+
+  test('a source that failed or hid rows stays separate, ahead of the empty ones', () => {
+    const warnings = coverageWarnings([
+      none('pullRequests', 'pull requests'),
+      { ...none('pages', 'Confluence pages'), errors: ['FORBIDDEN'] },
+      { ...none('teams', 'teams'), dropped: 1 },
+    ]);
+    expect(warnings.map((w) => [w.source, w.level])).toEqual([['pages', 'error'], ['teams', 'warning'], ['empty', 'info']]);
+    expect(warnings[2]?.message).toMatch(/^No pull requests found\./);
   });
 
   test('errors are reported', () => {

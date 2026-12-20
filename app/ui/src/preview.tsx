@@ -141,7 +141,7 @@ const platform: Platform = {
       ? Promise.reject(new Error('offline'))
       : screen === 'review' && state === 'loading'
         ? never()
-        : Promise.resolve([{ key: 'NWP', name: 'Northwind Pay' }, { key: 'PLAT', name: 'Platform' }]),
+        : Promise.resolve([{ key: 'NWP', name: 'Northwind Pay' }, { key: 'PLAT', name: 'Platform' }, { key: '~712020abc', name: 'Priya Nair', personal: true }]),
   searchPeople: async (q) => PEOPLE.filter((p) => p.name.toLowerCase().includes(q.toLowerCase())),
   // Graph reads behind Build inventory and What changed: finish empty, never finish, or fail.
   graph: () =>

@@ -56,6 +56,10 @@ describe('jiraWorkItems', () => {
 
   test('maps status categories and the due date', () => {
     const [i] = jiraWorkItems([issue({ dueAt: '2026-11-30T00:00:00.000Z' })], MEERA, 'assignee').items;
+    expect(i!.reporterOnly).toBe(OTHER);
+    const own = (over: Record<string, unknown>) => jiraWorkItems([issue(over)], MEERA, 'assignee').items[0]!.reporterOnly;
+    expect(own({ reporter: { id: MEERA, name: 'Meera Iyer' } })).toBeUndefined(); // the subject reported it
+    expect(own({ assignee: { id: OTHER, name: 'Arjun Rao' } })).toBeUndefined(); // they also work on it
     expect(i).toMatchObject({ statusCategory: 'in_progress', dueDate: '2026-11-30', collaborators: [MEERA, OTHER] });
   });
 

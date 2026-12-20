@@ -81,7 +81,7 @@ export const EditorHandover = ({ initial, autoBuild = false, initialTab = 'inven
               <Lozenge appearance={STATUS[h.status].appearance}>{STATUS[h.status].text}</Lozenge>
             </div>
             <span style={{ color: subtle, fontVariantNumeric: 'tabular-nums' }}>
-              {stats.items} items · {stats.high} high · {stats.withoutOwner} without an owner · {stats.daysLeft} days left
+              {stats.items} items · {stats.high} high · {stats.confirmedOwners} of {stats.items} owners confirmed · {stats.daysLeft} days left
             </span>
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>

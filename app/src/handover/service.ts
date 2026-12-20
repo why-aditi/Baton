@@ -81,6 +81,7 @@ const itemInput = z.object({
   sprintEndDate: z.string().optional(),
   inboundLinks: z.number().optional(),
   unnamedOthers: z.number().int().min(0).max(100).optional(),
+  reporterOnly: z.string().optional(),
 });
 
 const inventoryInput = z.object({
@@ -122,6 +123,10 @@ const sha256 = (x: unknown) => createHash('sha256').update(JSON.stringify(x)).di
 const hourOf = (iso: string) => iso.slice(0, 13);
 
 // ---- service ----
+
+/** Item ARI → confirmed owner, for items that have one. */
+export const confirmedOwners = (h: Handover): Record<string, string> =>
+  Object.fromEntries(h.items.filter((i) => i.acceptedOwnerAccountId).map((i) => [i.ari, i.acceptedOwnerAccountId!]));
 
 export class HandoverService {
   private llm: Client;
@@ -379,6 +384,7 @@ export class HandoverService {
     if (!summary) throw new BatonError('llm_unavailable', 'Could not generate the summary. Try again in a minute.');
     h.summary = summary;
     h.generatedFrom.summary = key;
+    h.generatedFrom.summaryOwners = confirmedOwners(h);
     return this.save(h);
   }
 
