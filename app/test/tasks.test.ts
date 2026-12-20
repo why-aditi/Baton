@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import type { Client, Message } from '../src/llm/client';
-import { generateQuestions, generateSummary, summarizeItems } from '../src/llm/tasks';
+import { generateQuestions, generateSummary, groupSectionsByOwner, summarizeItems } from '../src/llm/tasks';
 import { makeHandover, scored } from './helpers';
 
 /** A fake LLM that records prompts and replies with whatever the test hands it (one reply per call). */
@@ -134,6 +134,46 @@ describe('summarizeItems', () => {
     });
     const llm = fakeLlm('nope', 'nope', JSON.stringify({ items: [{ ari: 'I11', oneLine: 'x' }] }));
     expect(Object.keys((await summarizeItems(llm.client, many)) ?? {})).toHaveLength(1);
+  });
+});
+
+describe('groupSectionsByOwner', () => {
+  // PAY-1 is confirmed for Omar; PAY-4 and PAY-7 aren't confirmed (the model's Dec 16 output put all three under Omar).
+  const items = [
+    scored('a1', { acceptedOwnerAccountId: 'omar' }),
+    scored('a4', { suggestions: [{ accountId: 'omar', score: 3, reason: 'x' }] }),
+    scored('a7', { suggestions: [{ accountId: 'priya', score: 3, reason: 'x' }] }),
+    scored('a9', { acceptedOwnerAccountId: 'dana' }),
+  ];
+
+  test("a confirmed owner's section keeps only their confirmed items; the rest move to an unassigned section", () => {
+    const out = groupSectionsByOwner(
+      [
+        { ownerAccountId: 'omar', body: 'Omar takes PAY-1; PAY-4 is suggested.', itemAris: ['a1', 'a4', 'a9'] },
+        { ownerAccountId: 'priya', body: 'Priya is suggested for PAY-7.', itemAris: ['a7'] },
+      ],
+      items,
+    );
+    expect(out).toEqual([
+      { ownerAccountId: 'omar', body: 'Omar takes PAY-1; PAY-4 is suggested.', itemAris: ['a1'] },
+      { ownerAccountId: 'priya', body: 'Priya is suggested for PAY-7.', itemAris: ['a7'] },
+      { ownerAccountId: 'dana', body: 'Takes over these items.', itemAris: ['a9'] },
+      { ownerAccountId: null, body: 'These items have no confirmed owner yet.', itemAris: ['a4'] },
+    ]);
+  });
+
+  test('moved items join an existing section rather than a new one', () => {
+    const out = groupSectionsByOwner(
+      [
+        { ownerAccountId: 'omar', body: 'o', itemAris: ['a1', 'a4'] },
+        { ownerAccountId: null, body: 'n', itemAris: ['a7'] },
+      ],
+      items.slice(0, 3),
+    );
+    expect(out).toEqual([
+      { ownerAccountId: 'omar', body: 'o', itemAris: ['a1'] },
+      { ownerAccountId: null, body: 'n', itemAris: ['a7', 'a4'] },
+    ]);
   });
 });
 

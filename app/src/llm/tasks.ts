@@ -123,6 +123,36 @@ export const summarizeItems = async (llm: Client, h: Handover): Promise<Record<s
   return lines;
 };
 
+/**
+ * The model doesn't reliably group sections by confirmed owner (on Dec 16 it listed 11 items under the
+ * one owner confirmed for a single item). A confirmed owner's heading @mentions them on the published
+ * page, so it may list only what they confirmed. Their other items move to the section of whoever is
+ * confirmed for them, or to an unassigned section. Sections for suggested people keep their items.
+ */
+export const groupSectionsByOwner = (sections: HandoverSummary['sections'], items: ScoredItem[]): HandoverSummary['sections'] => {
+  const confirmed = new Map(items.filter((i) => i.acceptedOwnerAccountId).map((i) => [i.ari, i.acceptedOwnerAccountId!]));
+  const owners = new Set(confirmed.values());
+  const out = sections.map((s) => ({ ...s, itemAris: [] as string[] }));
+  const sectionFor = (owner: string | null, body: string) => {
+    let s = out.find((x) => x.ownerAccountId === owner);
+    if (!s) out.push((s = { ownerAccountId: owner, body, itemAris: [] }));
+    return s;
+  };
+  const moved: { ari: string; owner: string | null }[] = [];
+  sections.forEach((s, n) => {
+    for (const ari of s.itemAris) {
+      const owner = confirmed.get(ari) ?? null;
+      const fits = owner ? owner === s.ownerAccountId : !(s.ownerAccountId && owners.has(s.ownerAccountId));
+      if (fits) out[n]!.itemAris.push(ari);
+      else moved.push({ ari, owner });
+    }
+  });
+  // Confirmed owners first, then the unassigned section, so new sections read in a stable order.
+  for (const m of moved.filter((m) => m.owner)) sectionFor(m.owner, 'Takes over these items.').itemAris.push(m.ari);
+  for (const m of moved.filter((m) => !m.owner)) sectionFor(null, 'These items have no confirmed owner yet.').itemAris.push(m.ari);
+  return out;
+};
+
 export const generateSummary = async (llm: Client, h: Handover): Promise<HandoverSummary | null> => {
   const items = byRisk(h.items).slice(0, MAX_SUMMARY_ITEMS);
   if (items.length === 0) return null;
@@ -164,10 +194,13 @@ export const generateSummary = async (llm: Client, h: Handover): Promise<Handove
   return {
     overview: prose(p, labels, out.overview),
     risks: out.risks.map((r) => prose(p, labels, r)),
-    sections: out.sections.map((s) => ({
-      ownerAccountId: p.restoreAri(s.ownerAri),
-      body: prose(p, labels, s.body),
-      itemAris: s.itemAris.map((r) => refToAri.get(r)!),
-    })),
+    sections: groupSectionsByOwner(
+      out.sections.map((s) => ({
+        ownerAccountId: p.restoreAri(s.ownerAri),
+        body: prose(p, labels, s.body),
+        itemAris: s.itemAris.map((r) => refToAri.get(r)!),
+      })),
+      items,
+    ),
   };
 };
